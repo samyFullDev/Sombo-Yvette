@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Banque d’investissement – Portail Client</title>
+
+<style>
+:root{
+  --bg:#f6f8fb;
+  --card:#ffffff;
+  --accent:#243b6b;
+  --danger:#ef4444;
+  --success:#059669;
+  --muted:#6b7280;
+  --wh:#25D366;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+  background:var(--bg);
+  color:#0f172a;
+}
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:12px;
+}
+
+/* HEADER */
+header{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+}
+.logo{
+  background:var(--accent);
+  color:#fff;
+  padding:10px 14px;
+  border-radius:12px;
+  font-weight:800;
+  font-size:15px;
+}
+.small{font-size:13px;color:var(--muted)}
+
+/* LAYOUT */
+.layout{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+  margin-top:14px;
+}
+@media(min-width:900px){
+  .layout{grid-template-columns:280px 1fr}
+}
+
+/* CARD */
+.card{
+  background:var(--card);
+  padding:14px;
+  border-radius:16px;
+  box-shadow:0 6px 22px rgba(0,0,0,.06);
+}
+
+/* BUTTONS */
+.btn{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  font-weight:700;
+  background:var(--accent);
+  color:#fff;
+  cursor:pointer;
+}
+.btn.ghost{
+  background:#fff;
+  color:#111;
+  border:1px solid #e6e9ef;
+}
+
+/* TABS */
+.tabs{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.tab{
+  flex:1;
+  text-align:center;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #e6e9ef;
+  background:#fff;
+  font-weight:600;
+  cursor:pointer;
+}
+.tab.active{
+  background:var(--accent);
+  color:#fff;
+  border:none;
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:14px;
+  font-size:16px;
+  border-radius:14px;
+  border:1px solid #e6e9ef;
+}
+
+/* MODALS */
+.modal-bg{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+  padding:12px;
+}
+.modal{
+  width:100%;
+  max-width:420px;
+  background:#fff;
+  border-radius:18px;
+  padding:16px;
+}
+.wh-btn{
+  display:block;
+  width:100%;
+  background:var(--wh);
+  color:#fff;
+  padding:14px;
+  border-radius:14px;
+  font-weight:700;
+  text-align:center;
+  text-decoration:none;
+  margin-top:10px;
+}
+
+/* LOCK */
+#lockOverlay{
+  position:fixed;
+  inset:0;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:10000;
+  padding:12px;
+}
+#lockBox{
+  width:100%;
+  max-width:420px;
+  background:#fff;
+  padding:18px;
+  border-radius:18px;
+  box-shadow:0 12px 36px rgba(0,0,0,.12);
+  text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOCK -->
+<div id="lockOverlay">
+  <div id="lockBox">
+    <h2>Accès sécurisé</h2>
+    <p class="small">Entrez votre numéro d’accès</p>
+    <input id="lockPhone" placeholder="972268996">
+    <button class="btn" style="margin-top:12px" onclick="validateLock()">Valider</button>
+    <div id="lockHint" class="small" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div class="container" id="mainContent" aria-hidden="true">
+
+<header>
+  <div style="display:flex;gap:10px;align-items:center">
+    <div class="logo">Banque d’investissement</div>
+    <div>
+      <strong>Portail Client</strong>
+      <div class="small">Online Banking</div>
+    </div>
+  </div>
+  <div id="userBadge" class="small"></div>
+</header>
+
+<div class="layout">
+
+<!-- ASIDE -->
+<aside class="card">
+  <div class="small">Cliente</div>
+  <div style="font-weight:800">Sombo Koji Yvette</div>
+
+  <div class="small" style="margin-top:10px">Solde</div>
+  <div style="font-size:24px;font-weight:800">$12,100</div>
+
+  <div class="small" style="margin-top:10px">
+    Statut :
+    <span style="color:var(--danger);font-weight:700">Compte non activé</span>
+  </div>
+
+  <button class="btn" style="margin-top:14px" onclick="openActivationModal()">
+    Demander l’activation
+  </button>
+</aside>
+
+<!-- MAIN -->
+<main>
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" onclick="gotoTab('home',this)">Accueil</div>
+      <div class="tab" onclick="gotoTab('withdraw',this)">Retrait</div>
+      <div class="tab" onclick="gotoTab('profile',this)">Profil</div>
+    </div>
+  </div>
+
+  <div id="contentArea" style="margin-top:14px"></div>
+</main>
+
+</div>
+</div>
+
+<!-- ACTIVATION MODAL -->
+<div id="activationModal" class="modal-bg" style="display:none">
+  <div class="modal">
+    <h3 style="color:var(--danger)">Compte non activé</h3>
+    <p class="small">
+      Contactez votre gestionnaire pour activer le compte et retirer vos bénéfices
+      via Airtel Money.
+    </p>
+    <a id="waManager" class="wh-btn" target="_blank">
+      Contacter le gestionnaire WhatsApp
+    </a>
+    <button class="btn ghost" style="margin-top:10px" onclick="closeActivationModal()">Fermer</button>
+  </div>
+</div>
+
+<script>
+/* CONFIG */
+const REQUIRED_PHONE = '972268996';
+const WHATSAPP_NUMBER = '+447577326419';
+
+/* LOCK */
+function validateLock(){
+  const v = lockPhone.value.trim();
+  if(v !== REQUIRED_PHONE){
+    lockHint.innerText = 'Numéro incorrect';
+    lockHint.style.color = '#ef4444';
+    return;
+  }
+  lockOverlay.style.display='none';
+  mainContent.setAttribute('aria-hidden','false');
+  userBadge.innerText = '+243 ' + REQUIRED_PHONE;
+  gotoTab('home');
+  setupWhatsApp();
+}
+
+/* TABS */
+function gotoTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+
+  if(tab==='home'){
+    contentArea.innerHTML=`
+      <div class="card">
+        <div class="small">Solde disponible</div>
+        <div style="font-size:28px;font-weight:800">$12,100</div>
+        <div class="small" style="margin-top:8px">
+          Statut : <strong style="color:#ef4444">Compte non activé</strong>
+        </div>
+      </div>`;
+  }
+
+  if(tab==='withdraw'){
+    contentArea.innerHTML=`
+      <div class="card">
+        <h4>Retrait</h4>
+        <p class="small">
+          Méthode : <strong>Airtel Money</strong><br>
+          Numéro : <strong>+243 972 268 996</strong>
+        </p>
+        <p class="small" style="color:#ef4444">
+          Activation requise avant retrait.
+        </p>
+        <button class="btn" onclick="openActivationModal()">Activer le compte</button>
+      </div>`;
+  }
+
+  if(tab==='profile'){
+    contentArea.innerHTML=`
+      <div class="card">
+        <div class="small">Nom</div>
+        <div style="font-weight:800">Sombo Koji Yvette</div>
+        <div class="small" style="margin-top:8px">Téléphone</div>
+        <div>+243 972 268 996</div>
+        <div class="small" style="margin-top:8px">Méthode de retrait</div>
+        <div>Airtel Money</div>
+      </div>`;
+  }
+}
+
+/* MODAL */
+function openActivationModal(){
+  activationModal.style.display='flex';
+}
+function closeActivationModal(){
+  activationModal.style.display='none';
+}
+
+/* WHATSAPP */
+function setupWhatsApp(){
+  waManager.href =
+    'https://wa.me/'+WHATSAPP_NUMBER.replace(/\D/g,'')+
+    '?text='+encodeURIComponent(
+      'Bonjour, je suis Sombo Koji Yvette. Je souhaite activer mon compte afin de retirer mes bénéfices via Airtel Money.'
+    );
+}
+
+/* ENTER KEY */
+lockPhone.addEventListener('keydown',e=>{
+  if(e.key==='Enter') validateLock();
+});
+</script>
+
+</body>
+</html>
